@@ -30,6 +30,10 @@ func pushCost(c change) int64 {
 	return (c.Size+2)/3*4 + int64(len(c.Path)+len(c.From)) + 256
 }
 
+// maxPushFile is the largest file one push can carry, leaving room for its
+// path and the JSON around it (see pushCost).
+func maxPushFile() int64 { return (maxPushBytes - 4096) / 4 * 3 }
+
 // blobSHA is the git object id of content (what the items API reports).
 func blobSHA(content []byte) string { return filetree.BlobID(content) }
 

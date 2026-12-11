@@ -306,6 +306,7 @@ page title. The same warning repeated on one page is shown once with a count
 | `title-renamed` | Confluence titles are unique per space: the page got its parent's title in brackets, then a number |
 | `renamed` | the name is not allowed on the Mirror (illegal characters, reserved names, clashes); it was changed. Tabs and line breaks in a title become a space (Azure DevOps: a `-`) |
 | `attachment-missing`, `attachment-not-mirrored` | a referenced file was not found, or attachments are off |
+| `attachment-too-large` | an Azure DevOps Mirror cannot store a file this large (about 16 MB, the limit of one push); the page links to the original in the Master instead (or shows its name if the Master has no web address) |
 | `render-failed`, `diagram-missing` | a draw.io diagram could not be turned into a PNG (see the admin guide) |
 | `confluence-macro`, `macro-unsupported` | a Confluence macro has no equivalent on the Mirror |
 | `table-html` | a table with merged cells or lists, code or images in its cells was kept as an HTML table |

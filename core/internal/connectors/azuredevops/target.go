@@ -51,7 +51,9 @@ func (r *Repo) Open(ctx context.Context, location json.RawMessage) (connectors.S
 	if branch == "" {
 		branch = r.addr.Branch
 	}
-	return filetree.NewSession(&gitStore{r: r, branch: branch}, root, NewFormat()), nil
+	f := NewFormat()
+	f.MaxAttachment = maxPushFile()
+	return filetree.NewSession(&gitStore{r: r, branch: branch}, root, f), nil
 }
 
 // gitStore is the wiki folder at the head of a branch; Apply pushes one
@@ -131,8 +133,14 @@ func (g *gitStore) Apply(ctx context.Context, _ string, changes []filetree.Chang
 // ("/Guide/Getting-Started"). Pages and folders live in a git repository or,
 // for an export, in a local folder.
 type Format struct {
-	root  string
-	order map[string][]string // folder -> child names in Master order
+	// MaxAttachment, when > 0, is the largest attachment the target can
+	// store. Larger ones are left out and pages link to the original in the
+	// Master instead (Azure DevOps caps the size of a push).
+	MaxAttachment int64
+
+	root     string
+	order    map[string][]string          // folder -> child names in Master order
+	tooLarge map[string]*model.Attachment // by hash: left out, see MaxAttachment
 }
 
 var _ filetree.Format = (*Format)(nil)
@@ -172,10 +180,15 @@ func (f *Format) Layout(tree *model.Tree, root string, w connectors.Warner) *con
 	place("", root, "", []string{ArchiveFolder, attachmentFolder})
 
 	used := map[string]string{} // lower(name) -> hash
+	f.tooLarge = map[string]*model.Attachment{}
 	tree.Walk(func(p *model.Page, _ int) {
 		for _, h := range p.Attachments {
 			a := tree.Attachments[h]
 			if _, done := l.Attachments[h]; done || a == nil {
+				continue
+			}
+			if f.MaxAttachment > 0 && a.Size > f.MaxAttachment {
+				f.tooLarge[h] = a
 				continue
 			}
 			name := attachmentName(a.Name)
@@ -196,16 +209,16 @@ func (f *Format) Encode(p *model.Page, l *connectors.Layout, w connectors.Warner
 		return nil, fmt.Errorf("page %q: front matter: %w", p.ID, err)
 	}
 	body := mdscan.ReplaceFunc(p.Body, mdscan.MarkdownLink, func(m []string) (string, bool) {
-		return encodeLink(p, l, w, m[1] == "!", m[2], m[3], m[4])
+		return f.encodeLink(p, l, w, m[1] == "!", m[2], m[3], m[4])
 	})
 	body = mdscan.ReplaceHTMLLinks(body, func(_, u string) (string, bool) {
-		return htmlLinkDest(p, l, w, u)
+		return f.htmlLinkDest(p, l, w, u)
 	})
 	return append(fm, encodeBlocks(body)...), nil
 }
 
 // htmlLinkDest is the destination of a link or image inside an HTML table.
-func htmlLinkDest(p *model.Page, l *connectors.Layout, w connectors.Warner, u string) (string, bool) {
+func (f *Format) htmlLinkDest(p *model.Page, l *connectors.Layout, w connectors.Warner, u string) (string, bool) {
 	if id, heading, ok := model.ParsePageLink(u); ok {
 		pl, found := l.Pages[id]
 		if !found || strings.HasSuffix(pl.Key, "/") {
@@ -226,13 +239,17 @@ func htmlLinkDest(p *model.Page, l *connectors.Layout, w connectors.Warner, u st
 		if key, found := l.Attachments[hash]; found {
 			return attachmentLink(p, l, key), true
 		}
+		if a := f.tooLarge[hash]; a != nil {
+			f.warnTooLarge(p, a, w)
+			return a.WebURL, a.WebURL != ""
+		}
 		w.Warn(connectors.Warning{PageID: p.ID, Code: "attachment-not-mirrored",
 			Message: "an attachment used inside a table is not copied to this mirror; only its description is shown"})
 	}
 	return "", false
 }
 
-func encodeLink(p *model.Page, l *connectors.Layout, w connectors.Warner, image bool, text, rawURL, title string) (string, bool) {
+func (f *Format) encodeLink(p *model.Page, l *connectors.Layout, w connectors.Warner, image bool, text, rawURL, title string) (string, bool) {
 	u := strings.TrimSuffix(strings.TrimPrefix(rawURL, "<"), ">")
 	if id, heading, ok := model.ParsePageLink(u); ok {
 		if image { // a page embed: the wiki can only link to the page
@@ -261,6 +278,16 @@ func encodeLink(p *model.Page, l *connectors.Layout, w connectors.Warner, image 
 	}
 	if hash, ok := model.ParseAttachmentLink(u); ok {
 		key, found := l.Attachments[hash]
+		if a := f.tooLarge[hash]; !found && a != nil {
+			f.warnTooLarge(p, a, w)
+			if a.WebURL == "" {
+				return text, true
+			}
+			if strings.TrimSpace(text) == "" {
+				text = a.Name
+			}
+			return "[" + text + "](" + a.WebURL + ")", true // a link even for an image: it is not here to show
+		}
 		if !found {
 			w.Warn(connectors.Warning{PageID: p.ID, Code: "attachment-not-mirrored",
 				Message: fmt.Sprintf("the attachment %q is not copied to this mirror; only its name is shown", text)})
@@ -279,6 +306,17 @@ func encodeLink(p *model.Page, l *connectors.Layout, w connectors.Warner, image 
 		return "[" + text + "](" + dest + titleSuffix(title) + ")", true
 	}
 	return "", false
+}
+
+// warnTooLarge reports an attachment left out of the mirror for its size.
+func (f *Format) warnTooLarge(p *model.Page, a *model.Attachment, w connectors.Warner) {
+	where := "the page links to the original in the Master instead"
+	if a.WebURL == "" {
+		where = "the Master has no address to link to, so only its name is shown"
+	}
+	w.Warn(connectors.Warning{PageID: p.ID, Code: "attachment-too-large",
+		Message: fmt.Sprintf("the attachment %q (%.1f MB) is larger than this mirror can store (about %d MB per file); %s",
+			a.Name, float64(a.Size)/(1<<20), f.MaxAttachment>>20, where)})
 }
 
 // attachmentLink is the path of an attachment relative to the page's folder

@@ -126,7 +126,7 @@ func (s *snapshot) register(a attachment, name string, role model.AttachmentRole
 	}
 	if existing := s.tree.Attachments[hv.hash]; existing == nil {
 		s.tree.Attachments[hv.hash] = &model.Attachment{Hash: hv.hash, Name: name, Size: hv.size,
-			MediaType: mediaType, SourceRef: a.Download, Role: role}
+			MediaType: mediaType, SourceRef: a.Download, WebURL: s.c.webURL(a.Download), Role: role}
 	} else if role != "" {
 		existing.Role = role
 	}
@@ -331,6 +331,15 @@ func appendUnique(list []string, h string) []string {
 		}
 	}
 	return append(list, h)
+}
+
+// webURL is the browser address of an attachment download path (relative
+// to the base URL, or already absolute).
+func (c *Confluence) webURL(download string) string {
+	if download == "" || strings.HasPrefix(download, "http://") || strings.HasPrefix(download, "https://") {
+		return download
+	}
+	return strings.TrimRight(c.addr.BaseURL, "/") + "/" + strings.TrimLeft(download, "/")
 }
 
 // OpenAttachment downloads an attachment by its download path.

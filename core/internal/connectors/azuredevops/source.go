@@ -326,7 +326,7 @@ func (s *snapshot) attachment(p *model.Page, rel, objectID string) (string, erro
 	h := v.(hashed)
 	if _, ok := s.tree.Attachments[h.hash]; !ok {
 		s.tree.Attachments[h.hash] = &model.Attachment{Hash: h.hash, Name: path.Base(rel), Size: h.size,
-			MediaType: mediaType(rel), SourceRef: objectID}
+			MediaType: mediaType(rel), SourceRef: objectID, WebURL: s.r.fileURL(rel)}
 	}
 	for _, x := range p.Attachments {
 		if x == h.hash {
@@ -335,6 +335,14 @@ func (s *snapshot) attachment(p *model.Page, rel, objectID string) (string, erro
 	}
 	p.Attachments = append(p.Attachments, h.hash)
 	return h.hash, nil
+}
+
+// fileURL is the browser address of a file of the wiki (rel is relative to
+// the wiki root), on the wiki's branch.
+func (r *Repo) fileURL(rel string) string {
+	q := url.Values{"path": {repoPath(r.addr.Folder, rel)}, "version": {"GB" + r.addr.Branch}}
+	return strings.TrimRight(r.addr.BaseURL, "/") + "/" + url.PathEscape(r.addr.Project) +
+		"/_git/" + url.PathEscape(firstNonEmpty(r.repoID, r.addr.Repo)) + "?" + q.Encode()
 }
 
 // OpenAttachment downloads a file by its git object id.
