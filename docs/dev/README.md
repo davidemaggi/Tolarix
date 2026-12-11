@@ -290,11 +290,12 @@ screen captured mid-run would show the host name ("Running on <host>/<pid>").
 
 ## Releasing
 
-1. On `develop`: update `CHANGELOG.md` (a `## [X.Y.Z] - date` section) and the
-   version in `desktop/src-tauri/Cargo.toml` (then `cargo update -p tolarix-desktop`
-   in `desktop/src-tauri` to refresh `Cargo.lock`). Run the full check.
-2. Merge `develop` into `main`, then tag on `main`: `git tag -a vX.Y.Z -m "Tolarix X.Y.Z"`
-   and `git push origin vX.Y.Z`.
+1. On a branch from `main` (`release/X.Y.Z`): turn `[Unreleased]` in `CHANGELOG.md`
+   into a `## [X.Y.Z] - date` section and update the version in
+   `desktop/src-tauri/Cargo.toml` (then `cargo update -p tolarix-desktop` in
+   `desktop/src-tauri` to refresh `Cargo.lock`). Run the full check.
+2. Merge it into `main` with a pull request once CI is green, then tag on `main`:
+   `git tag -a vX.Y.Z -m "Tolarix X.Y.Z"` and `git push origin vX.Y.Z`.
 3. `release.yml` checks that the tag, `Cargo.toml` and the changelog agree, creates a
    **draft** release with the changelog section as notes, and fills it: CLI archives
    + `SHA256SUMS` (`scripts/package-cli.mjs`), the multi-arch image on
@@ -350,7 +351,7 @@ Try the packaging locally with `pnpm --filter web build && TOLARIX_VERSION=0.0.0
 - Secrets are always `secrets.String`; never log or return plaintext.
 - New DB changes: add `core/internal/store/migrations/NNNNN_name.sql` with `-- +goose Up` / `-- +goose Down`. Never edit an applied migration.
 - Line endings are LF everywhere (`.gitattributes`); golden-file tests compare bytes.
-- `develop` is the integration branch; `main` gets releases. Work milestone by milestone on `develop` (or a `mN-<name>` branch merged into it); at the end update [plan.md](plan.md) (status + decisions) before asking for review.
+- `main` is the only long-lived branch; there is no `develop`. Work on a short-lived branch from `main` (`mN-<name>` for a milestone, `hotfix/<name>`, `docs/<name>`) and merge it with a pull request once CI is green (CI runs on pull requests and on pushes to `main`). At the end of a milestone update [plan.md](plan.md) (status + decisions) before asking for review. Add every user-visible change to `[Unreleased]` in `CHANGELOG.md`.
 
 ## Gotchas found so far
 

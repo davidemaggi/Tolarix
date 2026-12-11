@@ -9,7 +9,7 @@
 Tolarix mirrors your Master wiki into Azure DevOps, Confluence and Obsidian —<br/>
 links, images and attachments included — on a schedule or with one click.
 
-[![CI](https://github.com/davidemaggi/Tolarix/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/davidemaggi/Tolarix/actions/workflows/ci.yml)
+[![CI](https://github.com/davidemaggi/Tolarix/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidemaggi/Tolarix/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
