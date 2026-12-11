@@ -23,7 +23,13 @@ The original product brief is in [brief.md](brief.md).
 
 Each milestone ends with tests green and a stop for review before the next one starts.
 
-### Where we left off (2026-11-27)
+### Where we left off (2026-12-11)
+
+- **Branching** (product owner, 2026-12-11): `develop` was deleted (everything on it was already on `main`). Work now happens on short-lived branches from `main`, merged by pull request. The "`develop`" entries in the Status table are where that work was done at the time.
+- **Hotfix after v1.0.0** (PR #1, merged 2026-12-11): an Azure DevOps Mirror no longer fails the whole run on an attachment over about 16 MB (the limit of one push); the file is left out, the page links to the original in the Master and the run warns `attachment-too-large`. Go raised to 1.27.5 for six standard-library advisories. Both are under `[Unreleased]` in the changelog, not released yet (v1.0.1 still to tag).
+- Known failures on Windows only (CI on Linux is green): `connectors/folder` tests create a file named "What is it?.md", and `store` `TestScheduleAnchorAndClaim` reports "anchor not reset". Not looked into yet.
+
+### Earlier (2026-11-27)
 
 - **M10** (product owner, 2026-11-26, "fai tutti e 7" after a review of confluence-markdown-exporter) was pushed and confirmed working by the product owner on a real Confluence Data Center (1444 pages → Azure DevOps).
 - **Post-M10 run-log fixes** (product owner, 2026-11-27, "procedi con tutto" after reviewing that run's log) and the draw.io fixes that followed are on `develop`: see "Taken after M10". Rendered diagrams now show in Azure DevOps (confirmed 2026-11-27). Still open: the source of the page with `diagram-missing` ("Batch ES").
@@ -58,7 +64,8 @@ Each milestone ends with tests green and a stop for review before the next one s
 - Confluence duplicate titles: suffix the parent title (`Overview (Backend)`), log a warning, keep it stable through the mapping table.
 - Pre-existing pages at a mirror target that Tolarix did not create are never touched. A name collision fails that page with a fix-it message. Optional per-target "adopt existing pages" flag.
 - Move detection for path-identity sources (Obsidian, ADO): a delete + create pair with identical body hash is a move; otherwise delete + create. Tolarix never writes ids into the Master.
-- CI runs on pushes to `main` and on pull requests only, not on `develop` (2026-11-25).
+- CI runs on pushes to `main` and on pull requests only (2026-11-25).
+- No `develop` branch (2026-12-11): `main` is the only long-lived branch; milestones, fixes and releases go through short-lived branches and pull requests.
 - Connector priority (2026-11-25): Confluence Data Center/Server and Azure DevOps Code wiki first (M4), then Confluence Cloud and ADO Project wiki (M5).
 - draw.io (2026-11-25): in mirrors keep the `.drawio` as an attachment **and** show a PNG. Build a generic "render" step; draw.io is the first renderer. See [renderers.md](renderers.md).
 

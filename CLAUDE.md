@@ -10,7 +10,7 @@ Before working, read:
 4. Design notes in `docs/dev/*.md` (e.g. `renderers.md` for draw.io → PNG).
 
 Working agreement with the product owner:
-- Work milestone by milestone on `develop` (integration branch; `main` is for releases), with tests. **Stop for review at the end of each milestone** and do not start the next one without approval.
+- `main` is the only long-lived branch (no `develop` since 2026-12-11). Work milestone by milestone, or fix by fix, on a short-lived branch from `main` (`mN-<name>`, `hotfix/<name>`, `docs/<name>`), with tests, merged into `main` through a pull request once CI is green. **Stop for review at the end of each milestone** and do not start the next one without approval.
 - Do not push or open PRs unless asked.
 - The product owner writes in Italian or English; code, comments, docs and the CLI are in English. The UI ships in English and Italian.
 
