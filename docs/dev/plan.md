@@ -17,7 +17,7 @@ The original product brief is in [brief.md](brief.md).
 | 5 | Remaining connectors: Confluence Cloud + Azure DevOps Project wiki | done | `develop` |
 | 6 | Built-in scheduler, schedule wizard, `run-due`, run locking end to end | done | `develop` |
 | 7 | Tauri desktop app with Go sidecar, installers | done | `develop` |
-| 8 | Docs (incl. external scheduling guide), hardening, a11y pass, release | done (v1.0.0 tagged 2026-11-27) | `main` |
+| 8 | Docs (incl. external scheduling guide), hardening, a11y pass, release | done (v1.0.0 tagged 2026-11-27; v1.0.1 hotfix tagged 2026-12-11) | `main` |
 | 9 | Local folder exports (Azure DevOps wiki, GitHub wiki, Markdown), before v1.0.0 | done | `develop` |
 | 10 | Confluence conversion fidelity (ideas from confluence-markdown-exporter) | done, tested on a real Data Center | `develop` |
 
@@ -26,7 +26,8 @@ Each milestone ends with tests green and a stop for review before the next one s
 ### Where we left off (2026-12-11)
 
 - **Branching** (product owner, 2026-12-11): `develop` was deleted (everything on it was already on `main`). Work now happens on short-lived branches from `main`, merged by pull request. The "`develop`" entries in the Status table are where that work was done at the time.
-- **Hotfix after v1.0.0** (PR #1, merged 2026-12-11): an Azure DevOps Mirror no longer fails the whole run on an attachment over about 16 MB (the limit of one push); the file is left out, the page links to the original in the Master and the run warns `attachment-too-large`. Go raised to 1.27.5 for six standard-library advisories. Both are under `[Unreleased]` in the changelog, not released yet (v1.0.1 still to tag).
+- **Hotfix after v1.0.0** (PR #1, merged 2026-12-11): an Azure DevOps Mirror no longer fails the whole run on an attachment over about 16 MB (the limit of one push); the file is left out, the page links to the original in the Master and the run warns `attachment-too-large`. Go raised to 1.27.5 for six standard-library advisories. Both shipped in v1.0.1.
+- **v1.0.1** (product owner, 2026-12-11, "rilascia la v1.0.1"): released through `release/1.0.1` (PR #3, merged as `c5663fc`), tag `v1.0.1` pushed, `release.yml` green. The release is still a **draft**: the self-hosted signing runner (label `codesign`) was offline, so the signing jobs were skipped and the Windows `tolarix.exe` (CLI zip), `.msi` and `setup.exe` are unsigned (v1.0.0 had them signed). Next: start the signing runner and sign again (a full re-run of `release.yml` may create a second draft), or accept unsigned Windows files; then check the draft and publish it by hand.
 - Known failures on Windows only (CI on Linux is green): `connectors/folder` tests create a file named "What is it?.md", and `store` `TestScheduleAnchorAndClaim` reports "anchor not reset". Not looked into yet.
 
 ### Earlier (2026-11-27)
