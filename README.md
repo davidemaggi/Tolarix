@@ -13,7 +13,7 @@ links, images and attachments included — on a schedule or with one click.
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![Version](https://img.shields.io/badge/version-1.0.0-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.1-brightgreen)
 
 [Why](#-why-tolarix) · [Features](#-features) · [Screenshots](#-screenshots) · [Install](#-install) · [Docs](#-documentation) · [Formats](#-supported-wikis) · [Roadmap](#-roadmap) · [Build](#-build-from-source)
 

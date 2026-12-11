@@ -10,6 +10,8 @@ notes, so every release needs a `## [X.Y.Z]` heading here.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-11
+
 ### Fixed
 
 - Azure DevOps Mirrors: an attachment too large for one push (about 16 MB) no
@@ -118,4 +120,5 @@ First public release.
   [admin guide](https://github.com/davidemaggi/Tolarix/blob/main/docs/admin-guide.md), [scheduling guide](https://github.com/davidemaggi/Tolarix/blob/main/docs/scheduling.md) and
   [developer guide](https://github.com/davidemaggi/Tolarix/blob/main/docs/dev/README.md).
 
+[1.0.1]: https://github.com/davidemaggi/Tolarix/releases/tag/v1.0.1
 [1.0.0]: https://github.com/davidemaggi/Tolarix/releases/tag/v1.0.0
