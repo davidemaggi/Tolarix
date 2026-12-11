@@ -324,6 +324,7 @@ I più comuni:
 | `title-renamed` | in Confluence i titoli sono unici per spazio: la pagina ha ricevuto tra parentesi il titolo della pagina padre, poi un numero |
 | `renamed` | il nome non è ammesso nel Mirror (caratteri non validi, nomi riservati, conflitti); è stato cambiato. Tabulazioni e a capo in un titolo diventano uno spazio (in Azure DevOps un `-`) |
 | `attachment-missing`, `attachment-not-mirrored` | un file citato non è stato trovato, oppure la copia degli allegati è disattivata |
+| `attachment-too-large` | un Mirror Azure DevOps non può contenere un file così grande (circa 16 MB, il limite di un push); la pagina punta all'originale nel Master (o ne mostra il nome se il Master non ha un indirizzo web) |
 | `render-failed`, `diagram-missing` | un diagramma draw.io non è stato convertito in PNG (vedi l'admin guide) |
 | `confluence-macro`, `macro-unsupported` | una macro di Confluence non ha un equivalente nel Mirror |
 | `table-html` | una tabella con celle unite, o con elenchi, codice o immagini nelle celle, è stata mantenuta come tabella HTML |

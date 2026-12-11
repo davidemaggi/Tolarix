@@ -10,6 +10,13 @@ notes, so every release needs a `## [X.Y.Z]` heading here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Azure DevOps Mirrors: an attachment too large for one push (about 16 MB) no
+  longer stops the whole run with "nothing was written". It is left out of the
+  Mirror, the page links to the original in the Master (Confluence or Azure
+  DevOps) instead, and the run reports an `attachment-too-large` warning.
+
 ## [1.0.0] - 2026-11-27
 
 First public release.

@@ -118,6 +118,9 @@ type Attachment struct {
 	MediaType string
 	// SourceRef is how the source connector finds the bytes again.
 	SourceRef string
+	// WebURL, when the source has one, opens the original in a browser.
+	// Targets that cannot store a file (too large) link to it instead.
+	WebURL string
 	// Role and DerivedFrom are set by renderers (see internal/render).
 	Role        AttachmentRole
 	DerivedFrom string
